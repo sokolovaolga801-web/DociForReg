@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Собери комплект: документы для регистрации ОПО</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+
+        :root {
+            --bg-white: #ffffff;
+            --blue-accent: #2f92bc;
+            --blue-border: #3778d4;
+            --text-dark: #2c2c2c;
+            --success: #2e7d32;
+            --error: #d32f2f;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-white);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #designer-app {
+            background: #ffffff;
+            border: 1px solid var(--blue-border);
+            border-radius: 8px;
+            padding: 30px;
+            width: 100%;
+            max-width: 1200px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+        }
+
+        h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--blue-accent);
+            font-size: 28px;
+            margin: 0;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .tasks-column {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pool-column {
+            width: 100%;
+            background: #fcfbf8;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        .task-row {
+            display: grid;
+            grid-template-columns: 1fr 40px 1fr;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .problem-box {
+            background: #fff;
+            padding: 15px 20px;
+            border: 1px solid #eee;
+            border-left: 4px solid var(--blue-accent);
+            border-radius: 0;
+            font-size: 15px;
+            font-weight: 600;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            word-break: break-word;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .line-connector {
+            height: 1px;
+            background: var(--blue-border);
+            opacity: 0.3;
+            width: 100%;
+        }
+
+        .drop-slot {
+            background: #f9f9f9;
+            border: 2px dashed #ddd;
+            border-radius: 0;
+            min-height: 80px;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.3s;
+            box-sizing: border-box;
+            overflow: hidden; /* защита от выхода содержимого */
+        }
+
+        .drop-slot.active {
+            background: rgba(47, 146, 188, 0.05);
+            border-color: var(--blue-accent);
+        }
+
+        .correct-slot {
+            border: 2px solid var(--success) !important;
+            background: #f1f8e9 !important;
+        }
+
+        .wrong-slot {
+            border: 2px solid var(--error) !important;
+            background: #ffebee !important;
+        }
+
+        .chip {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            border-radius: 0;
+            cursor: grab;
+            font-size: 14px;
+            font-weight: 500;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+            transition: 0.2s;
+            word-break: break-word;
+            text-align: center; /* текст по центру */
+        }
+
+        .chip:hover {
+            border-color: var(--blue-accent);
+            transform: translateX(5px);
+        }
+
+        .chip:active {
+            cursor: grabbing;
+        }
+
+        /* Стили для карточки, помещённой в слот — гарантирует вписывание */
+        .drop-slot .chip {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            box-sizing: border-box;
+            text-align: center;
+            transform: none; /* убираем смещение при hover внутри слота */
+        }
+
+        .footer-nav {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--blue-accent);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--blue-accent);
+            color: var(--blue-accent);
+        }
+
+        .btn-primary:hover, .btn-outline:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        #feedback-log {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: 600;
+            min-height: 24px;
+        }
+
+        @media (max-width: 700px) {
+            .task-row {
+                grid-template-columns: 1fr 30px 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="designer-app">
+    <header>
+        <h2>Собери комплект: документы для регистрации ОПО</h2>
+    </header>
+
+    <div class="main-layout">
+        <div class="tasks-column">
+            <div class="task-row">
+                <div class="problem-box">Реквизиты документов о правах на землю/здания</div>
+                <div class="line-connector"></div>
+                <div class="drop-slot" data-match="1"></div>
+            </div>
+            <div class="task-row">
+                <div class="problem-box">Описание технологического процесса</div>
+                <div class="line-connector"></div>
+                <div class="drop-slot" data-match="2"></div>
+            </div>
+            <div class="task-row">
+                <div class="problem-box">Документация на техническое перевооружение</div>
+                <div class="line-connector"></div>
+                <div class="drop-slot" data-match="3"></div>
+            </div>
+            <div class="task-row">
+                <div class="problem-box">Подтверждение прав на земельные участки/здания/сооружения (если права не зарегистрированы в ЕГРН)</div>
+                <div class="line-connector"></div>
+                <div class="drop-slot" data-match="4"></div>
+            </div>
+        </div>
+
+        <div class="pool-column" id="pool">
+            <p style="font-size: 12px; color: #999; text-transform: uppercase; margin-top: 0;">Варианты документов</p>
+            <div class="chip" draggable="true" id="chip-3">Копия документации на техническое перевооружение насосной станции + реквизиты заключения экспертизы промышленной безопасности</div>
+            <div class="chip" draggable="true" id="chip-1">Выписка из ЕГРН с номером и датой записи о праве собственности на здание цеха</div>
+            <div class="chip" draggable="true" id="chip-2">Технологический регламент производства с описанием процесса, схемой грузопотоков и планом расстановки оборудования</div>
+            <div class="chip" draggable="true" id="chip-4">Договор аренды земельного участка под ОПО, заключённый на 10 лет</div>
+        </div>
+    </div>
+
+    <div class="footer-nav">
+        <button class="btn btn-outline" onclick="resetApp()">Сбросить</button>
+        <button class="btn btn-primary" onclick="checkApp()">Проверить решение</button>
+    </div>
+
+    <div id="feedback-log"></div>
+</div>
+
+<script>
+    (function() {
+        let activeItem = null;
+        const chips = document.querySelectorAll('.chip');
+        const slots = document.querySelectorAll('.drop-slot');
+        const pool = document.getElementById('pool');
+
+        function setEqualChipHeight() {
+            chips.forEach(chip => chip.style.height = 'auto');
+            let maxHeight = 0;
+            chips.forEach(chip => {
+                const h = chip.offsetHeight;
+                if (h > maxHeight) maxHeight = h;
+            });
+            chips.forEach(chip => chip.style.height = maxHeight + 'px');
+        }
+
+        chips.forEach(c => {
+            c.addEventListener('dragstart', (e) => {
+                activeItem = c;
+                c.style.opacity = '0.5';
+                e.dataTransfer.setData('text/plain', c.id);
+            });
+            c.addEventListener('dragend', () => {
+                activeItem = null;
+                c.style.opacity = '1';
+            });
+        });
+
+        slots.forEach(s => {
+            s.addEventListener('dragover', e => e.preventDefault());
+            s.addEventListener('dragenter', () => s.classList.add('active'));
+            s.addEventListener('dragleave', () => s.classList.remove('active'));
+            s.addEventListener('drop', (e) => {
+                e.preventDefault();
+                s.classList.remove('active');
+                if (!activeItem) return;
+
+                if (s.children.length > 0) {
+                    pool.appendChild(s.children[0]);
+                }
+                s.appendChild(activeItem);
+                s.classList.remove('correct-slot', 'wrong-slot');
+            });
+        });
+
+        pool.addEventListener('dragover', e => e.preventDefault());
+        pool.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (activeItem && (e.target === pool || e.target.parentNode === pool)) {
+                pool.appendChild(activeItem);
+                if (activeItem.parentNode && activeItem.parentNode.classList.contains('drop-slot')) {
+                    activeItem.parentNode.classList.remove('correct-slot', 'wrong-slot');
+                }
+            }
+        });
+
+        window.checkApp = function() {
+            let correctCount = 0;
+            slots.forEach(s => {
+                const matchId = s.getAttribute('data-match');
+                const child = s.children[0];
+                s.classList.remove('correct-slot', 'wrong-slot');
+
+                if (child) {
+                    if (child.id === 'chip-' + matchId) {
+                        correctCount++;
+                        s.classList.add('correct-slot');
+                    } else {
+                        s.classList.add('wrong-slot');
+                    }
+                }
+            });
+
+            const log = document.getElementById('feedback-log');
+            if (correctCount === slots.length) {
+                log.innerHTML = "✅ Все верно!";
+                log.style.color = "#2e7d32";
+            } else {
+                log.innerHTML = `❌ Есть ошибки (правильно: ${correctCount} из ${slots.length}). Попробуйте еще раз.`;
+                log.style.color = "#d32f2f";
+            }
+        };
+
+        window.resetApp = function() {
+            chips.forEach(c => pool.appendChild(c));
+            slots.forEach(s => s.classList.remove('correct-slot', 'wrong-slot'));
+            document.getElementById('feedback-log').innerHTML = "";
+        };
+
+        window.addEventListener('load', setEqualChipHeight);
+        window.addEventListener('resize', setEqualChipHeight);
+    })();
+</script>
+
+</body>
+</html>
